@@ -1,0 +1,5 @@
+La ligne problématique est ligne 174:
+s16 angleInt = fix32ToInt(p->angle);
+
+Il faut remplacer par:
+s16 angleInt = fix32ToInt(p->angle);
