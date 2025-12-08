@@ -54,9 +54,9 @@ void level_init() {
                 platforms[platformIndex].active = TRUE;
                 
                 // Variables de configuration par défaut (modifiables)
-                s16 platformSpeed = PLATFORM_SPEED_MEDIUM;
+                s16 platformSpeed = PLATFORM_SPEED_SLOW;
                 s16 platformDistance = PLATFORM_DISTANCE_MEDIUM;
-                s16 platformRadius = PLATFORM_CIRCULAR_RADIUS_SMALL;
+                s16 platformRadius = PLATFORM_CIRCULAR_RADIUS_LARGE;
                 
                 // Définir le type de mouvement selon le tile
                 if (tile == TILE_PLATFORM_MOVING) {

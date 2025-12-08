@@ -7,8 +7,8 @@
 #include "res/resources.h"
 
 // Constantes de gameplay
-#define PLAYER_SPEED FIX32(3.0)
-#define PLAYER_JUMP_FORCE FIX32(-7.5)
+#define PLAYER_SPEED FIX32(1.5)
+#define PLAYER_JUMP_FORCE FIX32(-6.5)
 #define PLAYER_GRAVITY FIX32(0.4)
 #define PLAYER_MAX_FALL_SPEED FIX32(8.0)
 #define WALLSLIDE_SPEED FIX32(1.5)
@@ -122,6 +122,10 @@ void player_handle_input() {
 }
 
 void player_apply_physics() {
+    // Reset des états de mur au début de chaque frame
+    player.onWall = FALSE;
+    player.wallDir = 0;
+    
     // Appliquer le mouvement de la plateforme si le joueur est dessus
     if (player.onGround && player.currentPlatform != NULL) {
         if (player.currentPlatform->type == PLATFORM_MOVING) {
@@ -150,8 +154,39 @@ void player_apply_physics() {
         }
     }
     
-    // Appliquer la vélocité horizontale
-    player.x += player.vx;
+    // Appliquer la vélocité horizontale avec vérification de collision
+    if (player.vx != 0) {
+        s16 nextX = F32_toInt(player.x + player.vx);
+        s16 py = F32_toInt(player.y);
+        
+        // Vérifier collision avant de bouger
+        bool blocked = FALSE;
+        if (player.vx < 0) {
+            // Déplacement vers la gauche
+            if (level_check_wall_left(nextX - 4, py)) {
+                blocked = TRUE;
+                // Si on est en l'air et qu'on descend, activer wallslide
+                if (!player.onGround && player.vy > 0) {
+                    player.onWall = TRUE;
+                    player.wallDir = -1;
+                }
+            }
+        } else {
+            // Déplacement vers la droite
+            if (level_check_wall_right(nextX + 4, py)) {
+                blocked = TRUE;
+                // Si on est en l'air et qu'on descend, activer wallslide
+                if (!player.onGround && player.vy > 0) {
+                    player.onWall = TRUE;
+                    player.wallDir = 1;
+                }
+            }
+        }
+        
+        if (!blocked) {
+            player.x += player.vx;
+        }
+    }
     
     // Appliquer la vélocité verticale
     player.y += player.vy;
@@ -179,11 +214,10 @@ void player_check_collisions() {
     s16 px = F32_toInt(player.x);
     s16 py = F32_toInt(player.y);
     
-    // Reset des états de collision
+    // Reset seulement les états qui ne sont pas gérés dans apply_physics
     player.onGround = FALSE;
-    player.onWall = FALSE;
-    player.wallDir = 0;
     player.currentPlatform = NULL;
+    // Ne pas reset onWall et wallDir ici car ils sont définis dans apply_physics
     
     // Vérifier collision avec le sol/plateformes
     if (player.vy >= 0) {  // Si on descend
@@ -204,24 +238,6 @@ void player_check_collisions() {
         if (ceilY != -1 && py <= ceilY) {
             player.y = FIX32(ceilY);
             player.vy = FIX32(0);
-        }
-    }
-    
-    // Vérifier collision avec les murs (pour wallslide et blocage horizontal)
-    // Collision à gauche
-    if (level_check_wall_left(px - 4, py)) {
-        player.x = FIX32(((px - 4) / 8 + 1) * 8 + 4);
-        if (!player.onGround && player.vy > 0) {
-            player.onWall = TRUE;
-            player.wallDir = -1;
-        }
-    }
-    // Collision à droite
-    else if (level_check_wall_right(px + 4, py)) {
-        player.x = FIX32(((px + 4) / 8) * 8 - 4);
-        if (!player.onGround && player.vy > 0) {
-            player.onWall = TRUE;
-            player.wallDir = 1;
         }
     }
 }

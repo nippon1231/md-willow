@@ -30,9 +30,9 @@
 #define BOSS_MAX_HEALTH 20
 
 // Constantes
-#define GRAVITY 0.4
-#define JUMP_FORCE -4.5
-#define MOVE_SPEED 2
+#define GRAVITY 1
+#define JUMP_FORCE -3.5
+#define MOVE_SPEED 1
 #define MAX_FALL_SPEED 15
 
 // Dimensions de la map
